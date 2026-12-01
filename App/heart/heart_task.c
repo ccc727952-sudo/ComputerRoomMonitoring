@@ -9,7 +9,7 @@
 
 TaskHandle_t heartHandler;
 
-
+int heartState = 1;
 
 //1.心跳任务的涉及的外设初始化
 /*
@@ -41,7 +41,14 @@ void start_heart_fun(void* params){
     //每秒钟 闪烁一次
     while (1)
     {
-        LED = !LED;
+        if (heartState)
+        {
+            LED = !LED;
+        }else{
+            //故障 --常亮
+            LED =0;
+        }
+        
 
         vTaskDelay(pdMS_TO_TICKS(1000));
     }

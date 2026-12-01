@@ -3,6 +3,7 @@
 #include "task.h"
 #include "adc.h"
 #include "rain.h"
+#include "GatherDataHandlerMemory.h"
 
 
 #define GATHER_TASK_NAME "gather_task"
@@ -24,26 +25,21 @@ void gatherInit(){
 
 void start_gather_fun(void* params){
     //每秒钟 闪烁一次
+    GatherData data; //把采集原始数据 封装到data里面
+
     while (1)
     {
-//     dht11温湿度       
-//            u8 temp,humi;
-//            DHT11_Read_Data(&temp,&humi);
-//            printf("temp=%d ,humi=%d \r\n",temp,humi);
-        
-       //烟雾传感器
-       
-        u16 value=Get_ADC_Value(ADC_Channel_7,5);
-        
-        printf("value=%d \r\n",value/40);
-       //光敏
-//        u16 value=Get_ADC_Value(ADC_Channel_8,5);
-//        
-//        printf("value=%d \r\n",100-(value/40));
-        
-				//水滴
+        //采集温湿度
+        DHT11_Read_Data(&data.temp,&data.humi);
+        //烟雾传感器
+        data.smoke=Get_ADC_Value(ADC_Channel_7,5);                      
+        //光照传感器
+        data.sunshine=Get_ADC_Value(ADC_Channel_8,5);
         //没水：1  有水：0 
-        //printf("rain: %d \r\n",RAIN_DATA);
+        data.raidrop=RAIN_DATA;
+
+        //调用数据处理函数处理数据
+        dataHandler(&data);
 
         vTaskDelay(pdMS_TO_TICKS(1000));
     }

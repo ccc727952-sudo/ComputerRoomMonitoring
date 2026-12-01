@@ -14,12 +14,14 @@ TaskHandle_t startHandler;
 void start_task_fun(void* params){
     taskENTER_CRITICAL();//进入临界区（关中断）
     //初始化各种任务需要用的外设
-    heartInit();
-    gatherInit();
+    heartInit();//初始化心跳任务的外设
+    gatherInit();//初始化采集任务的外设
+    executeInit();//初始化执行任务的外设
 
     //创建各种任务
     createHeartTask();
     createGatherTask();
+    createExecuteTask();
     taskEXIT_CRITICAL();// 退出临界区（开中断）
     vTaskDelete(NULL);
 }
