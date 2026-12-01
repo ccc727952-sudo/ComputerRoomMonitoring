@@ -1,0 +1,7 @@
+{
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.errorSquiggles": "enabled",
+    "clangd.enableCodeCompletion": false,
+    "trae.tab.enableRename": false,
+    "trae.tab.enableAutoImport": false
+}
