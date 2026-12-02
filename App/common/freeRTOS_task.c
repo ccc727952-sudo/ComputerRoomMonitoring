@@ -1,27 +1,31 @@
 #include "freeRTOS_task.h"
 #include "FreeRTOS.h"
 #include "task.h"
-
+#include "queue.h"
+#include "usart3.h"
 
 #define START_TASK_NAME "start_task"
 #define START_TASK_STACK_DEPTH 128
 #define START_TASK_PRIORITY 5
 
-TaskHandle_t startHandler;
+TaskHandle_t startHandler;// 启动任务的句柄
 
-
+QueueHandle_t configQueuehandler;// 配置消息的队列句柄
 
 void start_task_fun(void* params){
     taskENTER_CRITICAL();//进入临界区（关中断）
+    configQueuehandler =  xQueueCreate(5,USART3_MSG_LEN);// 创建配置消息的队列（每个消息项为定长字符数组）
     //初始化各种任务需要用的外设
     heartInit();//初始化心跳任务的外设
     gatherInit();//初始化采集任务的外设
     executeInit();//初始化执行任务的外设
+    configInit();//初始化配置任务的外设
 
     //创建各种任务
-    createHeartTask();
-    createGatherTask();
-    createExecuteTask();
+    createHeartTask();//创建心跳任务
+    createGatherTask();//创建采集任务
+    createExecuteTask();//创建执行任务
+    createConfigTask();//创建配置任务
     taskEXIT_CRITICAL();// 退出临界区（开中断）
     vTaskDelete(NULL);
 }

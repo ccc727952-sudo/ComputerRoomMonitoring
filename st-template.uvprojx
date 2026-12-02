@@ -338,7 +338,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,STM32F10X_HD</Define>
               <Undefine></Undefine>
-              <IncludePath>.\User;.\Libraries\CMSIS;.\Libraries\STM32F10x_StdPeriph_Driver\inc;.\Public;.\FreeRTOS\include;.\FreeRTOS\portable\RVDS\ARM_CM3;.\Drivers;.\App\common;.\App\heart;.\App\gather;.\App\executer</IncludePath>
+              <IncludePath>.\User;.\Libraries\CMSIS;.\Libraries\STM32F10x_StdPeriph_Driver\inc;.\Public;.\FreeRTOS\include;.\FreeRTOS\portable\RVDS\ARM_CM3;.\Drivers;.\App\common;.\App\heart;.\App\gather;.\App\executer;.\App\config</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -682,6 +682,11 @@
               <FileType>1</FileType>
               <FilePath>.\Drivers\beep.c</FilePath>
             </File>
+            <File>
+              <FileName>usart3.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\usart3.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -731,6 +736,16 @@
               <FileName>execute_task.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\App\executer\execute_task.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>App/config</GroupName>
+          <Files>
+            <File>
+              <FileName>config_task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\App\config\config_task.c</FilePath>
             </File>
           </Files>
         </Group>
