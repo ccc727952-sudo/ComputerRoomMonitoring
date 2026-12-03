@@ -687,6 +687,11 @@
               <FileType>1</FileType>
               <FilePath>.\Drivers\usart3.c</FilePath>
             </File>
+            <File>
+              <FileName>24cxx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\24cxx.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
