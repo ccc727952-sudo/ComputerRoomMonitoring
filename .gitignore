@@ -43,3 +43,43 @@ desktop.ini
 *.bak
 *.tmp
 *.swp
+*~
+*.~*
+*.orig
+*.rej
+
+# ---------- Qt / Qt Creator 工程 ----------
+# 构建产物（build、build-xxx、debug、release 等目录）
+build/
+build-*/
+debug/
+release/
+Makefile
+Makefile.*
+*.qmake.stash
+.qmake.cache
+
+# Qt 自动生成文件
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.moc
+
+# Qt Creator 本机私有配置
+*.pro.user
+*.pro.user.*
+.qtcreator/
+
+# ---------- 其它 IDE / 工具 ----------
+.idea/
+.clangd/
+.cache/
+.trae/
+*.user
+*.su
+
+# ---------- 日志与调试文件 ----------
+*.log
+JLinkLog.txt
+*.jflash
