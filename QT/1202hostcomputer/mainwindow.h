@@ -26,6 +26,7 @@ private slots:
     void onClearThreshold();//清空按钮
     void onSendThreshold();
     void onSendNetwork();
+    void onSerialReadyRead();//串口收到数据时触发
 
 private:
     Ui::MainWindow *ui;

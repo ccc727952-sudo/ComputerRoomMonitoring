@@ -33,11 +33,25 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->btnClear, &QPushButton::clicked, this, &MainWindow::onClearThreshold);
     connect(ui->btnSendThreshold, &QPushButton::clicked, this, &MainWindow::onSendThreshold);
     connect(ui->btnSendNetwork, &QPushButton::clicked, this, &MainWindow::onSendNetwork);
+
+    //串口收到数据时自动触发接收处理
+    connect(serial, &QSerialPort::readyRead, this, &MainWindow::onSerialReadyRead);
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::onSerialReadyRead()
+{
+    QByteArray data = serial->readAll();//读出缓冲区中所有数据
+    if (data.isEmpty()) return;
+
+    QString text = QString::fromUtf8(data).trimmed();//去掉首尾换行，避免多余空行
+    if (!text.isEmpty()) {
+        ui->teDebug->append(text);//追加到状态调试栏
+    }
 }
 
 void MainWindow::refreshPorts()
