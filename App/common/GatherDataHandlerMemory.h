@@ -24,6 +24,9 @@ typedef struct GatherTargetData{
 
 void dataHandler(GatherData *data);
 
+//通过串口打印处理后的数据
+void printTargetData(void);
+
 
 
 

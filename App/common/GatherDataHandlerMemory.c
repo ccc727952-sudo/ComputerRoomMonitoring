@@ -43,6 +43,15 @@ void processData(GatherData *data){
 }
 
 
+//通过串口打印处理后的数据
+void printTargetData(void)
+{
+    printf("temp:%d humi:%d smoke:%d sunshine:%d raidrop:%d\r\n",
+           targetData.temp, targetData.humi, targetData.smoke,
+           targetData.sunshine, targetData.raidrop);
+}
+
+
 void dataHandler(GatherData *data){
     
     //非空判断
@@ -55,7 +64,5 @@ void dataHandler(GatherData *data){
     if (state) return;
     //数据转换
     processData(data);
-    //通过串口把 targetData 发送出去
-
-
+    
 }
