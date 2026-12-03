@@ -59,6 +59,17 @@ u16 USART3_RX_LEN = 0;               //已接收数据长度
 u8  USART3_RX_FLAG = 0;              //接收完成标志：0=未完成，1=完成
 
 
+//通过USART3发送一个字符串（阻塞式）
+void USART3_SendString(char *str)
+{
+    while(*str)
+    {
+        USART_SendData(USART3, (u8)(*str++));
+        while(USART_GetFlagStatus(USART3, USART_FLAG_TXE) == RESET);
+    }
+}
+
+
 //接收中断服务函数：收到 \r\n（0x0D 0x0A）表示一帧数据接收结束
 void USART3_IRQHandler(void)
 {

@@ -4,6 +4,7 @@
 #include "queue.h"
 #include "usart3.h"
 #include "config_store.h"
+#include "execute_task.h"
 
 
 
@@ -30,10 +31,25 @@ void start_config_fun(void* params){
         BaseType_t res =  xQueueReceive(configQueuehandler,buff,portMAX_DELAY);// 从队列中接收数据
         if (res==pdPASS)
         {
-            u8 ret = ConfigStore_ParseAndSave(buff);//解析JSON并保存到EEPROM
+            u8 ret = ConfigStore_ParseAndSave(buff);//解析JSON并与上次配置比较
             printf("msg: %s\r\n",buff);
-            if (ret == 0) printf("config saved ok\r\n");
-            else          printf("config parse error: %d\r\n", ret);
+
+            if (ret == CONFIG_RESULT_CHANGED)
+            {
+                executeReloadThreshold();                 //刷新阈值，立即生效
+                USART3_SendString("config saved ok\r\n"); //告知上位机：已保存
+                printf("config saved ok\r\n");
+            }
+            else if (ret == CONFIG_RESULT_SAME)
+            {
+                USART3_SendString("config no change\r\n"); //告知上位机：与上次相同
+                printf("config no change\r\n");
+            }
+            else
+            {
+                USART3_SendString("config parse error\r\n");
+                printf("config parse error: %d\r\n", ret);
+            }
         }
         
 

@@ -148,35 +148,48 @@ u8 ConfigStore_ParseAndSave(const char *json)
     jsmn_parser parser;
     int tokcount;
     int type;
+    ConfigData newcfg;
 
-    if (json == NULL) return 1;
+    if (json == NULL) return CONFIG_RESULT_NULL;
 
     jsmn_init(&parser);
     tokcount = jsmn_parse(&parser, json, strlen(json), s_tokens, CONFIG_TOKEN_NUM);
-    if (tokcount < 0) return 2;
+    if (tokcount < 0) return CONFIG_RESULT_JSON_ERR;
+
+    //先拷贝到临时配置，JSON中未指定的字段保持原值
+    memcpy(&newcfg, &g_config, sizeof(ConfigData));
+    newcfg.valid = 1;
 
     type = (int)Config_GetUint(json, tokcount, "configtype", 0);
 
     if (type == 1)          //阈值配置
     {
-        g_config.threshold.state       = (u8)Config_GetUint(json, tokcount, "state",       g_config.threshold.state);
-        g_config.threshold.tempMax     = (u8)Config_GetUint(json, tokcount, "temperature", g_config.threshold.tempMax);
-        g_config.threshold.humiMax     = (u8)Config_GetUint(json, tokcount, "humidity",    g_config.threshold.humiMax);
-        g_config.threshold.sunshineMax = (u16)Config_GetUint(json, tokcount, "light",      g_config.threshold.sunshineMax);
-        g_config.threshold.smokeMax    = (u16)Config_GetUint(json, tokcount, "smoke",      g_config.threshold.smokeMax);
+        newcfg.threshold.state       = (u8)Config_GetUint(json, tokcount, "state",       newcfg.threshold.state);
+        newcfg.threshold.tempMax     = (u8)Config_GetUint(json, tokcount, "temperature", newcfg.threshold.tempMax);
+        newcfg.threshold.humiMax     = (u8)Config_GetUint(json, tokcount, "humidity",    newcfg.threshold.humiMax);
+        newcfg.threshold.sunshineMax = (u16)Config_GetUint(json, tokcount, "light",      newcfg.threshold.sunshineMax);
+        newcfg.threshold.smokeMax    = (u16)Config_GetUint(json, tokcount, "smoke",      newcfg.threshold.smokeMax);
     }
     else if (type == 2)     //网络配置
     {
-        Config_GetStr(json, tokcount, "backend_server", g_config.network.backend_server, CONFIG_STR_LEN);
-        Config_GetStr(json, tokcount, "mqtt_server",    g_config.network.mqtt_server,    CONFIG_STR_LEN);
-        Config_GetStr(json, tokcount, "wifi_username",  g_config.network.wifi_username,  CONFIG_STR_LEN);
-        Config_GetStr(json, tokcount, "wifi_ssid",      g_config.network.wifi_ssid,      CONFIG_STR_LEN);
+        Config_GetStr(json, tokcount, "backend_server", newcfg.network.backend_server, CONFIG_STR_LEN);
+        Config_GetStr(json, tokcount, "mqtt_server",    newcfg.network.mqtt_server,    CONFIG_STR_LEN);
+        Config_GetStr(json, tokcount, "wifi_username",  newcfg.network.wifi_username,  CONFIG_STR_LEN);
+        Config_GetStr(json, tokcount, "wifi_ssid",      newcfg.network.wifi_ssid,      CONFIG_STR_LEN);
     }
     else
     {
-        return 3;           //未知的configtype
+        return CONFIG_RESULT_TYPE_ERR;   //未知的configtype
     }
 
+    //与当前配置比较，完全相同则不重复写EEPROM
+    if (memcmp(&newcfg, &g_config, sizeof(ConfigData)) == 0)
+    {
+        return CONFIG_RESULT_SAME;
+    }
+
+    //配置有变化：更新内存并写入EEPROM
+    memcpy(&g_config, &newcfg, sizeof(ConfigData));
     ConfigStore_Save();
-    return 0;
+    return CONFIG_RESULT_CHANGED;
 }

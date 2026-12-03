@@ -5,6 +5,13 @@
 
 #define CONFIG_STR_LEN 32   //网络配置字符串最大长度（含结束符）
 
+//ConfigStore_ParseAndSave 的返回值
+#define CONFIG_RESULT_CHANGED   0   //配置有变化，已写入EEPROM
+#define CONFIG_RESULT_NULL      1   //传入的JSON为空
+#define CONFIG_RESULT_JSON_ERR  2   //JSON解析失败
+#define CONFIG_RESULT_TYPE_ERR  3   //未知的configtype
+#define CONFIG_RESULT_SAME      4   //配置与上次相同，未写入EEPROM
+
 //阈值配置（对应 configtype=1）
 typedef struct
 {

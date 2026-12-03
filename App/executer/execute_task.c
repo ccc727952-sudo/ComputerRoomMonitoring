@@ -24,14 +24,20 @@ extern GatherTargetData targetData;
 
 THData thData;
 
-void executeInit(){
-
-    //开机使用从EEPROM加载的配置初始化阈值
+//从 g_config 刷新阈值（开机和配置变化时调用）
+void executeReloadThreshold(void)
+{
     thData.state       = g_config.threshold.state;
     thData.tempMax     = g_config.threshold.tempMax;
     thData.humiMax     = g_config.threshold.humiMax;
     thData.smokeMax    = g_config.threshold.smokeMax;
     thData.sunshineMax = g_config.threshold.sunshineMax;
+}
+
+void executeInit(){
+
+    //开机使用从EEPROM加载的配置初始化阈值
+    executeReloadThreshold();
    
     //LCD 初始化【下周 一/二】
 
