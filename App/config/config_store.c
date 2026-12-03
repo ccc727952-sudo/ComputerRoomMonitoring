@@ -2,10 +2,11 @@
 #include "24cxx.h"
 #include "jsmn.h"
 #include <string.h>
+#include <stdio.h>
 
 #define CONFIG_MAGIC0     0x5A//配置文件魔数0
 #define CONFIG_MAGIC1     0xA5//配置文件魔数1
-#define CONFIG_MAGIC_ADDR 0x5//配置文件魔数地址0
+#define CONFIG_MAGIC_ADDR 0x0//配置文件魔数地址（占0~1，不能与数据区2~139重叠）
 #define CONFIG_DATA_ADDR  2//配置数据地址
 #define CONFIG_TOKEN_NUM  32//最大token数量
 
@@ -123,6 +124,23 @@ void ConfigStore_Save(void)
 
     AT24CXX_Write(CONFIG_MAGIC_ADDR, magic, 2);
     AT24CXX_Write(CONFIG_DATA_ADDR, (u8 *)&g_config, (u16)sizeof(g_config));
+}
+
+//打印当前配置
+void ConfigStore_Print(void)
+{
+    printf("===== EEPROM config =====\r\n");
+    printf("valid       : %d\r\n", g_config.valid);
+    printf("state       : %d\r\n", g_config.threshold.state);
+    printf("temperature : %d\r\n", g_config.threshold.tempMax);
+    printf("humidity    : %d\r\n", g_config.threshold.humiMax);
+    printf("light       : %d\r\n", g_config.threshold.sunshineMax);
+    printf("smoke       : %d\r\n", g_config.threshold.smokeMax);
+    printf("backend     : %s\r\n", g_config.network.backend_server);
+    printf("mqtt        : %s\r\n", g_config.network.mqtt_server);
+    printf("wifi_user   : %s\r\n", g_config.network.wifi_username);
+    printf("wifi_ssid   : %s\r\n", g_config.network.wifi_ssid);
+    printf("=========================\r\n");
 }
 
 u8 ConfigStore_ParseAndSave(const char *json)

@@ -37,6 +37,7 @@ extern ConfigData g_config;     //全局配置，任务中可直接读取
 void ConfigStore_Init(void);                        //初始化EEPROM并加载配置
 void ConfigStore_Load(void);                        //从EEPROM读取配置
 void ConfigStore_Save(void);                        //把配置写入EEPROM
+void ConfigStore_Print(void);                       //打印当前配置（用于开机验证）
 u8   ConfigStore_ParseAndSave(const char *json);    //解析JSON并保存，0=成功
 
 #endif

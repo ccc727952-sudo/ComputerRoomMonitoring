@@ -5,6 +5,7 @@
 #include "beep.h"
 #include "THdata.h"
 #include "GatherDataHandlerMemory.h"
+#include "config_store.h"
 
 
 #define EXECUTE_TASK_NAME "execute_task"
@@ -25,17 +26,12 @@ THData thData;
 
 void executeInit(){
 
-    //后期从eeprom里面加载出来，如果没有加载出来 应用预设的值
-    //提前预设 阈值范围
-    if (thData.state==0)
-    {
-        //需要加载阈值数据--读eeprom,现在先模拟
-		thData.state = 15; //1111
-		thData.tempMax = 80;
-		thData.humiMax = 80;
-		thData.smokeMax = 80;
-		thData.sunshineMax = 80;
-    }
+    //开机使用从EEPROM加载的配置初始化阈值
+    thData.state       = g_config.threshold.state;
+    thData.tempMax     = g_config.threshold.tempMax;
+    thData.humiMax     = g_config.threshold.humiMax;
+    thData.smokeMax    = g_config.threshold.smokeMax;
+    thData.sunshineMax = g_config.threshold.sunshineMax;
    
     //LCD 初始化【下周 一/二】
 

@@ -18,8 +18,8 @@ void start_task_fun(void* params){
     //初始化各种任务需要用的外设
     heartInit();//初始化心跳任务的外设
     gatherInit();//初始化采集任务的外设
-    executeInit();//初始化执行任务的外设
-    configInit();//初始化配置任务的外设
+    configInit();//初始化配置任务的外设（先加载EEPROM中的配置）
+    executeInit();//初始化执行任务的外设（使用已加载的配置）
 
     //创建各种任务
     createHeartTask();//创建心跳任务

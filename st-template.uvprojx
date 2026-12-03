@@ -752,6 +752,11 @@
               <FileType>1</FileType>
               <FilePath>.\App\config\config_task.c</FilePath>
             </File>
+            <File>
+              <FileName>config_store.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\App\config\config_store.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

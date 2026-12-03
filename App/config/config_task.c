@@ -3,6 +3,7 @@
 #include "task.h"
 #include "queue.h"
 #include "usart3.h"
+#include "config_store.h"
 
 
 
@@ -15,6 +16,8 @@ TaskHandle_t configHandler;
 extern QueueHandle_t configQueuehandler;
 
 void configInit(){
+    ConfigStore_Init();//初始化EEPROM并加载配置（首次上电写入默认值）
+    ConfigStore_Print();//打印从EEPROM读到的配置
     USART3_Init(115200);
 }
 
@@ -27,7 +30,10 @@ void start_config_fun(void* params){
         BaseType_t res =  xQueueReceive(configQueuehandler,buff,portMAX_DELAY);// 从队列中接收数据
         if (res==pdPASS)
         {
+            u8 ret = ConfigStore_ParseAndSave(buff);//解析JSON并保存到EEPROM
             printf("msg: %s\r\n",buff);
+            if (ret == 0) printf("config saved ok\r\n");
+            else          printf("config parse error: %d\r\n", ret);
         }
         
 
