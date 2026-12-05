@@ -3,9 +3,9 @@
 
 #define USART2_TX_TIMEOUT 0x000FFFFF //发送等待超时计数，防止串口异常时死等
 
-u8  USART2_RX_BUFF[USART2_BUFF_LEN]; //接收缓冲区
-u16 USART2_RX_LEN = 0;               //已接收数据长度
-u8  USART2_RX_FLAG = 0;              //接收完成标志：0=未完成，1=完成
+static u8 s_rx_ring[USART2_RX_RING_SIZE]; //接收环形缓冲区
+static volatile u16 s_rx_head = 0;        //中断写入位置
+static volatile u16 s_rx_tail = 0;        //任务读取位置
 
 /*
  * USART2 初始化
@@ -101,33 +101,40 @@ void USART2_SendString(const char *str)
     USART2_SendData((const u8 *)str, (u16)strlen(str));
 }
 
-/* 接收中断服务函数：收到 \r\n（0x0D 0x0A）表示一帧数据接收结束 */
+/* 接收中断：每个字节都写入环形缓冲区，连续多行回复不会丢数据 */
 void USART2_IRQHandler(void)
 {
     if(USART_GetITStatus(USART2, USART_IT_RXNE) == SET)
     {
         u8 data = USART_ReceiveData(USART2); //读取数据并清除 RXNE 标志
+        u16 next = (u16)((s_rx_head + 1) % USART2_RX_RING_SIZE);
 
-        if(USART2_RX_FLAG == 0)
+        if(next != s_rx_tail) //缓冲区未满才写入
         {
-            if(data == 0x0A) //收到换行符 \n，判定一帧结束
-            {
-                /* 若前一个字节是回车符 \r（0x0D），则将其剔除 */
-                if(USART2_RX_LEN > 0 && USART2_RX_BUFF[USART2_RX_LEN - 1] == 0x0D)
-                {
-                    USART2_RX_LEN--;
-                }
-                USART2_RX_FLAG = 1; //接收完成
-            }
-            else if(USART2_RX_LEN < USART2_BUFF_LEN)
-            {
-                USART2_RX_BUFF[USART2_RX_LEN] = data;
-                USART2_RX_LEN++;
-            }
-            else
-            {
-                USART2_RX_FLAG = 1; //超出缓冲区容量，强制结束
-            }
+            s_rx_ring[s_rx_head] = data;
+            s_rx_head = next;
         }
     }
+}
+
+/* 环形缓冲区中可读字节数 */
+u16 USART2_RxAvailable(void)
+{
+    return (u16)((s_rx_head + USART2_RX_RING_SIZE - s_rx_tail) % USART2_RX_RING_SIZE);
+}
+
+/* 从环形缓冲区读一个字节：1=读到，0=无数据 */
+u8 USART2_ReadByte(u8 *data)
+{
+    if(data == NULL || s_rx_head == s_rx_tail) return 0;
+
+    *data = s_rx_ring[s_rx_tail];
+    s_rx_tail = (u16)((s_rx_tail + 1) % USART2_RX_RING_SIZE);
+    return 1;
+}
+
+/* 清空接收缓冲区（丢弃所有未读数据） */
+void USART2_FlushRx(void)
+{
+    s_rx_tail = s_rx_head;
 }

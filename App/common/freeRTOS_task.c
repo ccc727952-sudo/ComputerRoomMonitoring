@@ -3,6 +3,7 @@
 #include "task.h"
 #include "queue.h"
 #include "usart3.h"
+#include "esp32_at.h"
 
 #define START_TASK_NAME "start_task"
 #define START_TASK_STACK_DEPTH 128
@@ -26,6 +27,7 @@ void start_task_fun(void* params){
     createGatherTask();//创建采集任务
     createExecuteTask();//创建执行任务
     createConfigTask();//创建配置任务
+    createWifiTask();//创建WiFi配置任务（内部完成USART2初始化+AT配置）
     taskEXIT_CRITICAL();// 退出临界区（开中断）
     vTaskDelete(NULL);
 }

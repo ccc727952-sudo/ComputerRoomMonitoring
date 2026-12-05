@@ -338,7 +338,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,STM32F10X_HD</Define>
               <Undefine></Undefine>
-              <IncludePath>.\User;.\Libraries\CMSIS;.\Libraries\STM32F10x_StdPeriph_Driver\inc;.\Public;.\FreeRTOS\include;.\FreeRTOS\portable\RVDS\ARM_CM3;.\Drivers;.\App\common;.\App\heart;.\App\gather;.\App\executer;.\App\config</IncludePath>
+              <IncludePath>.\User;.\Libraries\CMSIS;.\Libraries\STM32F10x_StdPeriph_Driver\inc;.\Public;.\FreeRTOS\include;.\FreeRTOS\portable\RVDS\ARM_CM3;.\Drivers;.\App\common;.\App\heart;.\App\gather;.\App\executer;.\App\config;.\App\wifi</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -761,6 +761,16 @@
               <FileName>config_store.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\App\config\config_store.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>APP/esp32c3</GroupName>
+          <Files>
+            <File>
+              <FileName>esp32_at.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\App\wifi\esp32_at.c</FilePath>
             </File>
           </Files>
         </Group>

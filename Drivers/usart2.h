@@ -3,11 +3,11 @@
 
 #include "stm32f10x.h"
 
-#define USART2_BUFF_LEN 200 //接收缓冲区最大容量
+#define USART2_RX_RING_SIZE 256 //接收环形缓冲区大小（必须是2的幂）
 
-extern u8  USART2_RX_BUFF[USART2_BUFF_LEN]; //接收缓冲区
-extern u16 USART2_RX_LEN;                   //已接收数据长度
-extern u8  USART2_RX_FLAG;                  //接收完成标志：0=未完成，1=完成
+u16  USART2_RxAvailable(void);   //环形缓冲区中可读字节数
+u8   USART2_ReadByte(u8 *data);  //读一个字节：1=读到，0=无数据
+void USART2_FlushRx(void);       //清空接收缓冲区
 
 void USART2_Init(u32 bound);              //初始化USART2（TX=PD5，RX=PD6，需完全重映射）
 void USART2_SendData(const u8 *buf, u16 len); //按长度发送数据（支持二进制，适合与ESP32通信）
