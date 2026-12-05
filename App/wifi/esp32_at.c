@@ -1,6 +1,7 @@
 #include "esp32_at.h"
 #include "usart2.h"
 #include "config_store.h"
+#include "GatherDataHandlerMemory.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include <string.h>
@@ -16,6 +17,8 @@
 #define ESP32_POLL_MS   10                /* 轮询接收标志的间隔 */
 
 static char s_line[ESP32_LINE_LEN];
+
+extern GatherTargetData targetData;   /* processData() 转换后的数据（定义在 GatherDataHandlerMemory.c） */
 
 /* 清空 USART2 接收缓冲区（发送指令前调用，丢弃残留数据） */
 static void ESP32_FlushRx(void)
@@ -168,20 +171,116 @@ void ESP32_AT_Reset(void)
     vTaskDelay(pdMS_TO_TICKS(1500));   /* 等待重启完成 */
 }
 
+/*
+ * 等待缓冲区中出现指定字符
+ * 用于等 MQTTPUBRAW 的 '>' 提示符（它后面没有 \r\n，不能按行读）
+ */
+static u8 ESP32_WaitChar(char ch, u32 timeout_ms)
+{
+    TickType_t start = xTaskGetTickCount();
+    u8 data;
+
+    while((xTaskGetTickCount() - start) < pdMS_TO_TICKS(timeout_ms))
+    {
+        if(USART2_ReadByte(&data))
+        {
+            if((char)data == ch) return 1;
+        }
+        else
+        {
+            vTaskDelay(pdMS_TO_TICKS(ESP32_POLL_MS));
+        }
+    }
+    return 0;
+}
+
+/*
+ * 向 MQTT 服务器发布一条消息
+ * 使用 MQTTPUBRAW：告诉 ESP32 长度，等 '>' 后原样发送字节，
+ * 不做 AT 字符串转义，适合发布带大量双引号的 JSON
+ */
+int ESP32_MQTT_Publish(const char *topic, const char *payload)
+{
+    char cmd[64];
+    u16 len;
+    TickType_t start;
+
+    if(topic == NULL || payload == NULL) return ESP32_ERROR;
+
+    len = (u16)strlen(payload);
+
+    /* 调试串口（USART1）回显本次上报的 JSON */
+    printf("[JSON] %s%c%c", payload, 13, 10);
+
+    /* 1. 告诉 ESP32 本次要发多少字节 */
+    ESP32_FlushRx();
+    sprintf(cmd, "AT+MQTTPUBRAW=0,\"%s\",%d,0,0", topic, len);
+
+#if ESP32_ECHO
+    printf("[AT ] %s%c%c", cmd, 13, 10);
+#endif
+
+    USART2_SendString(cmd);
+    USART2_SendString("\r\n");
+
+    /* 2. 等 '>' 提示符 */
+    if(!ESP32_WaitChar('>', 3000))
+    {
+        printf("mqtt pub: no prompt\r\n");
+        return ESP32_TIMEOUT;
+    }
+
+    /* 3. 原样发送 JSON 数据 */
+    USART2_SendData((const u8 *)payload, len);
+
+    /* 4. 等 OK */
+    start = xTaskGetTickCount();
+    while((xTaskGetTickCount() - start) < pdMS_TO_TICKS(3000))
+    {
+        if(!ESP32_ReadLine(s_line, ESP32_LINE_LEN, 200)) continue;
+
+#if ESP32_ECHO
+        if(s_line[0] != '\0') printf("[C3 ] %s\r\n", s_line);
+#endif
+
+        if(strstr(s_line, "OK") != NULL)    return ESP32_OK;
+        if(strstr(s_line, "ERROR") != NULL) return ESP32_ERROR;
+    }
+
+    return ESP32_TIMEOUT;
+}
+
 /* ---------------- WiFi 配置任务 ---------------- */
 
 
 
-/* WiFi配置任务：初始化USART2，然后下发AT指令连接WiFi和TCP服务器 */
+/* WiFi配置任务：初始化USART2 -> 连WiFi/MQTT -> 周期上报转换后的采集数据 */
 static void start_wifi_fun(void *params)
 {
+    char json[128];
+
     vTaskDelay(pdMS_TO_TICKS(1000));   /* 等系统稳定 */
     ESP32_Init(115200);                /* 初始化USART2（内含500ms等待ESP32启动） */
-    ESP32_AT_Config();                 /* 连WiFi+TCP，收发过程回显到USART1 */
+
+    /* 连接失败（WiFi/MQTT busy、超时等）每 5 秒重试，直到成功 */
+    while(ESP32_AT_Config() != ESP32_OK)
+    {
+        printf("esp32 config retry...\r\n");
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
 
     while(1)
     {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        /* targetData 是 processData() 转换后的数据：
+         * smoke/sunshine 已换算成 0~100，raidrop 1=无水 0=有水 */
+        sprintf(json, "{\"temp\":%d,\"humi\":%d,\"smoke\":%d,\"sunshine\":%d,\"raidrop\":%d}",
+                targetData.temp, targetData.humi, targetData.smoke,
+                targetData.sunshine, targetData.raidrop);
+
+        /* 通过USART2下发给ESP32，由ESP32发布到MQTT */
+        ESP32_MQTT_Publish(ESP32_MQTT_PUB_TOPIC, json);
+
+        vTaskDelay(pdMS_TO_TICKS(2000));   /* 每2秒上报一次 */
     }
 }
 

@@ -12,6 +12,9 @@
 /* MQTT 服务器端口（EEPROM 里的 mqtt_server 只存 IP/域名，端口在此指定） */
 #define ESP32_MQTT_PORT   1883
 
+/* 采集数据上报的 MQTT 主题 */
+#define ESP32_MQTT_PUB_TOPIC "esp32/data"
+
 /* 初始化 USART2 并等待 ESP32-C3 启动完成 */
 void ESP32_Init(u32 baud);
 
@@ -29,6 +32,9 @@ int ESP32_AT_Config(void);
 
 /* 软复位 ESP32-C3 */
 void ESP32_AT_Reset(void);
+
+/* 向 MQTT 服务器发布一条消息（payload 中的双引号会自动转义） */
+int ESP32_MQTT_Publish(const char *topic, const char *payload);
 
 /* 创建 WiFi 配置任务（在 start_task_fun 中调用，内部完成USART2初始化+AT配置） */
 void createWifiTask(void);

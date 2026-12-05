@@ -17,6 +17,12 @@ MainWindow::MainWindow(QWidget *parent)
     ui->cbBaudRate->setCurrentText("115200");
     ui->cbDataBits->setCurrentText("8");
 
+    // 网络配置默认值（打开程序即预填，可直接下发）
+    ui->leBackendServer->setText("192.168.137.1"); // 后台服务器
+    ui->leMqttServer->setText("192.168.137.1");    // mqtt服务器
+    ui->leWifiUser->setText("12345678");           // 该栏实际是 WiFi 密码
+    ui->leWifiSsid->setText("cql");                // WiFi 名称
+
     // 设置 LineEdit 只允许输入数字
     QIntValidator *validator = new QIntValidator(0, 9999, this);//校验规则对象
     ui->leTemp->setValidator(validator);
@@ -120,10 +126,11 @@ void MainWindow::onSendThreshold()
     jsonObj["configtype"] = 1; // 1 是阈值配置
     jsonObj["state"] = state;  // 十进制值
 
-    jsonObj["temperature"] = ui->leTemp->text().isEmpty() ? 0 : ui->leTemp->text().toInt();
-    jsonObj["humidity"] = ui->leHumidity->text().isEmpty() ? 0 : ui->leHumidity->text().toInt();
-    jsonObj["light"] = ui->leLight->text().isEmpty() ? 0 : ui->leLight->text().toInt();
-    jsonObj["smoke"] = ui->leSmoke->text().isEmpty() ? 0 : ui->leSmoke->text().toInt();
+    // 空输入表示本次不修改该项，不放进JSON，下位机会保留原阈值
+    if (!ui->leTemp->text().isEmpty())     jsonObj["temperature"] = ui->leTemp->text().toInt();
+    if (!ui->leHumidity->text().isEmpty()) jsonObj["humidity"]    = ui->leHumidity->text().toInt();
+    if (!ui->leLight->text().isEmpty())    jsonObj["light"]       = ui->leLight->text().toInt();
+    if (!ui->leSmoke->text().isEmpty())    jsonObj["smoke"]       = ui->leSmoke->text().toInt();
 
     // 3. 发送
     sendJsonData(jsonObj);

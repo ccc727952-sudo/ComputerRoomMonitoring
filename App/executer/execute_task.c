@@ -15,6 +15,7 @@
 
 void showContrl();
 void alarmContrl();
+void alarmOff();
 void airContrl();
 void curtainContrl();
 
@@ -55,7 +56,7 @@ void start_execute_fun(void* params){
         u8 state=  thData.state;
         //第一bit位置是不是1
         if (state&0x01) showContrl();       
-        if (state&0x02) alarmContrl();     
+        if (state&0x02) alarmContrl(); else alarmOff();  //关闭告警时主动熄灭
         if (state&0x04) airContrl();        
         if (state&0x08) curtainContrl();
         
@@ -103,6 +104,11 @@ void alarmContrl(){
         BEEP=0;
     }
 
+}
+/* 告警关闭：熄灭所有告警灯并关蜂鸣器（LED低电平点亮，置1熄灭） */
+void alarmOff(){
+    LED1=1; LED2=1; LED3=1; LED4=1; LED5=1;
+    BEEP=0;
 }
 void airContrl(){
     //红外 --红外发射器
