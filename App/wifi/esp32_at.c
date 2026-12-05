@@ -119,14 +119,14 @@ int ESP32_AT_Config(void)
         return ret;
     }
 
-    /* 2. 关闭回显，避免回复里带指令本体干扰解析 */
+    /* 2. 关闭回显 */
     ESP32_AT_SendCmd("ATE0", NULL, 1000);
 
     /* 3. WiFi 模式：1 = Station */
     ret = ESP32_AT_SendCmd("AT+CWMODE=1", NULL, 2000);
     if(ret != ESP32_OK) return ret;
 
-    /* 4. 连接路由器（SSID / 密码来自 EEPROM 配置） */
+    /* 4. 连接路由器 */
     sprintf(cmd, "AT+CWJAP=\"%s\",\"%s\"",
             g_config.network.wifi_ssid, g_config.network.wifi_username);
     ret = ESP32_AT_SendCmd(cmd, NULL, 20000);
@@ -137,20 +137,21 @@ int ESP32_AT_Config(void)
     }
     printf("wifi connected: %s\r\n", g_config.network.wifi_ssid);
 
-    /* 5. 配置 MQTT 客户端参数：LinkID=0，scheme=1（MQTT over TCP）
-     *    client_id 固定，用户名/密码留空；若服务器要求认证，在这里填入 */
-    sprintf(cmd, "AT+MQTTUSERCFG=0,1,\"esp-c3\",\"rong\",\"123456\",0,0,\"\"");
-    ret = ESP32_AT_SendCmd(cmd, NULL, 2000);
+    /* 5. 先清理 link 0（之前连过/有残留配置时，MQTTUSERCFG 会返回 ERROR） */
+    ESP32_AT_SendCmd("AT+MQTTCLEAN=0", NULL, 2000);
+
+    /* 6. 配置 MQTT 客户端参数：LinkID=0，scheme=1（MQTT over TCP） */
+    ret = ESP32_AT_SendCmd("AT+MQTTUSERCFG=0,1,\"esp-c3\",\"rong\",\"123456\",0,0,\"\"", NULL, 2000);
     if(ret != ESP32_OK)
     {
-        printf("mqtt usercfg fail(%d)\r\n", ret);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);
+        printf("mqtt usercfg fail(%d)\r\n", ret);
         return ret;
     }
 
-    /* 6. 连接 MQTT 服务器（IP/域名来自 EEPROM，端口用宏） */
+    /* 7. 连接 MQTT 服务器：等到 +MQTTCONNECTED 才算真正连上 */
     sprintf(cmd, "AT+MQTTCONN=0,\"%s\",%d,1",
             g_config.network.mqtt_server, ESP32_MQTT_PORT);
-    ret = ESP32_AT_SendCmd(cmd, NULL, 10000);
+    ret = ESP32_AT_SendCmd(cmd, "MQTTCONNECTED", 10000);
     if(ret != ESP32_OK)
     {
         printf("mqtt connect fail(%d)\r\n", ret);

@@ -43,7 +43,7 @@ void start_gather_fun(void* params){
         //调用数据处理函数处理数据
         dataHandler(&data);
         //通过串口把 targetData 发送出去
-        printTargetData();
+        //printTargetData();
         
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
