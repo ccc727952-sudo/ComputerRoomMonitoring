@@ -487,6 +487,11 @@
               <FileType>5</FileType>
               <FilePath>.\Public\iic.h</FilePath>
             </File>
+            <File>
+              <FileName>MySPI.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Public\MySPI.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -696,6 +701,11 @@
               <FileName>usart2.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Drivers\usart2.c</FilePath>
+            </File>
+            <File>
+              <FileName>lcd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\lcd.c</FilePath>
             </File>
           </Files>
         </Group>
