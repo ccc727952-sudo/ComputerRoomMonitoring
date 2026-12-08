@@ -28,6 +28,7 @@ void start_task_fun(void* params){
     createExecuteTask();//创建执行任务
     createConfigTask();//创建配置任务
     createWifiTask();//创建WiFi配置任务（内部完成USART2初始化+AT配置）
+    createGuiTask();//创建GUI显示任务（LCD显示传感器数据）
     taskEXIT_CRITICAL();// 退出临界区（开中断）
     vTaskDelete(NULL);
 }
@@ -47,4 +48,17 @@ void freertos_start(void){
     //任务调度：将时间片轮转到任务中
     vTaskStartScheduler();
 
+}
+
+/* 栈溢出钩子：任务栈不够时会进入这里，串口会打印出是哪个任务溢出 */
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName){
+    (void)xTask;
+    printf("stack overflow in task: %s\r\n", pcTaskName);
+    while(1);
+}
+
+/* 内存申请失败钩子：FreeRTOS堆耗尽时会进入这里 */
+void vApplicationMallocFailedHook(void){
+    printf("malloc failed, heap exhausted!\r\n");
+    while(1);
 }

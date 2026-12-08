@@ -23,7 +23,7 @@ TaskHandle_t executeHandler;
 
 extern GatherTargetData targetData;
 
-THData thData;
+THData thData;//阈值数据结构体
 
 //从 g_config 刷新阈值（开机和配置变化时调用）
 void executeReloadThreshold(void)

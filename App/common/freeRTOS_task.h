@@ -5,6 +5,7 @@
 #include "gather_task.h"
 #include "execute_task.h"
 #include "config_task.h"
+#include "gui_task.h"
 
 //1.系统的主入口
 void freertos_start(void);
