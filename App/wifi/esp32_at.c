@@ -26,10 +26,12 @@ static void ESP32_FlushRx(void)
     USART2_FlushRx();
 }
 
-/*
- * 从环形缓冲区逐字节拼出一行（以 '\n' 结尾）
- * 返回 1：读到一行；返回 0：超时
- */
+/*******************************************************************************
+* 函 数 名         : ESP32_ReadLine
+* 函数功能		   : 从接收环形缓冲区拼出一行数据（以换行符结尾）
+* 输    入         : out:输出缓冲区 maxlen:最大长度 timeout_ms:超时时间(ms)
+* 输    出         : 1=读到一行 0=超时
+*******************************************************************************/
 static u8 ESP32_ReadLine(char *out, u16 maxlen, u32 timeout_ms)
 {
     TickType_t start = xTaskGetTickCount();
@@ -107,6 +109,12 @@ int ESP32_AT_SendCmd(const char *cmd, const char *expect, u32 timeout_ms)
     return ESP32_TIMEOUT;
 }
 
+/*******************************************************************************
+* 函 数 名         : ESP32_AT_Config
+* 函数功能		   : 按EEPROM中的网络配置连接WiFi和MQTT服务器
+* 输    入         : 无
+* 输    出         : ESP32_OK=连接成功，其他=失败码
+*******************************************************************************/
 int ESP32_AT_Config(void)
 {
     char cmd[96];
@@ -165,16 +173,24 @@ int ESP32_AT_Config(void)
     return ESP32_OK;
 }
 
+/*******************************************************************************
+* 函 数 名         : ESP32_AT_Reset
+* 函数功能		   : 软复位ESP32-C3并等待重启完成
+* 输    入         : 无
+* 输    出         : 无
+*******************************************************************************/
 void ESP32_AT_Reset(void)
 {
     ESP32_AT_SendCmd("AT+RST", NULL, 1000);
     vTaskDelay(pdMS_TO_TICKS(1500));   /* 等待重启完成 */
 }
 
-/*
- * 等待缓冲区中出现指定字符
- * 用于等 MQTTPUBRAW 的 '>' 提示符（它后面没有 \r\n，不能按行读）
- */
+/*******************************************************************************
+* 函 数 名         : ESP32_WaitChar
+* 函数功能		   : 等待接收缓冲区中出现指定字符
+* 输    入         : ch:目标字符 timeout_ms:超时时间(ms)
+* 输    出         : 1=等到 0=超时
+*******************************************************************************/
 static u8 ESP32_WaitChar(char ch, u32 timeout_ms)
 {
     TickType_t start = xTaskGetTickCount();
@@ -194,11 +210,12 @@ static u8 ESP32_WaitChar(char ch, u32 timeout_ms)
     return 0;
 }
 
-/*
- * 向 MQTT 服务器发布一条消息
- * 使用 MQTTPUBRAW：告诉 ESP32 长度，等 '>' 后原样发送字节，
- * 不做 AT 字符串转义，适合发布带大量双引号的 JSON
- */
+/*******************************************************************************
+* 函 数 名         : ESP32_MQTT_Publish
+* 函数功能		   : 用MQTTPUBRAW向MQTT服务器发布数据（原样发送不转义）
+* 输    入         : topic:主题 payload:数据内容(JSON字符串)
+* 输    出         : ESP32_OK=发布成功，其他=失败码
+*******************************************************************************/
 int ESP32_MQTT_Publish(const char *topic, const char *payload)
 {
     char cmd[64];
@@ -254,7 +271,12 @@ int ESP32_MQTT_Publish(const char *topic, const char *payload)
 
 
 
-/* WiFi配置任务：初始化USART2 -> 连WiFi/MQTT -> 周期上报转换后的采集数据 */
+/*******************************************************************************
+* 函 数 名         : start_wifi_fun
+* 函数功能		   : WiFi任务：初始化USART2->连WiFi/MQTT->周期上报采集数据
+* 输    入         : params:任务参数（未使用）
+* 输    出         : 无
+*******************************************************************************/
 static void start_wifi_fun(void *params)
 {
     char json[128];
@@ -284,6 +306,12 @@ static void start_wifi_fun(void *params)
     }
 }
 
+/*******************************************************************************
+* 函 数 名         : createWifiTask
+* 函数功能		   : 创建WiFi配置任务
+* 输    入         : 无
+* 输    出         : 无
+*******************************************************************************/
 void createWifiTask(void)
 {
     BaseType_t x_result = xTaskCreate((TaskFunction_t)start_wifi_fun,
